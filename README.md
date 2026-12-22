@@ -6,6 +6,8 @@ kept in `chrome.storage.local`.
 
 Install: load this folder as an unpacked extension. No build step.
 
+Some features are adapted from Refined GitHub. Its licence is in `LICENSES.md`, and has to stay with the code.
+
 ## Add a feature
 
 1. Create `features/my-feature.js`:
@@ -37,6 +39,9 @@ Install: load this folder as an unpacked extension. No build step.
 
 The popup draws the switch and settings from that declaration. A feature is stopped (`signal` aborts)
 when it is switched off, and stopped and started again when one of its settings changes.
+
+`lib/page.js` has what most features need: `page.addStyle(css, signal)`, and `page.watch(update, signal)`
+to run something whenever GitHub changes the page.
 
 Logic worth testing goes in `lib/` (listed before the feature in the manifest). Run the tests with
 `node --test`.

@@ -11,25 +11,44 @@ BetterGitHub.register({
   const LIST = 'ul[data-listview-component="items-list"]';
   const BADGE = 'button[aria-label^="Pull request stack"]';
   const TITLE = 'a[data-testid="listitem-title-link"]';
+  const STATE_ICON = 'svg[class*="octicon-git-"]';
   const SKELETON = '[data-testid^="deferred-"][data-testid$="-skeleton"]';
-  const COLORS = ['blue', 'orange', 'purple', 'green', 'pink', 'teal'];
   const MAX_AT_ONCE = 3;
   const MAX_FAILURES = 3; // then no more lookups until the page is reloaded
   const LOOKUP_TIMEOUT = 10_000;
   const HYDRATION_LIMIT = 5_000;
 
+  // A line joins the state icons of a stack, and the borders between its rows go away.
   // Rows are moved with `order`: React owns these elements and breaks if they change places.
-  const CSS = `
+  // --bgh-x and --bgh-y are the middle of the state icon, measured from the row's corner.
+  page.addStyle(`
     ${LIST}[data-bgh-stacks] { display: flex; flex-direction: column; reading-flow: flex-visual; }
-    li[data-bgh-stack] { box-shadow: inset 4px 0 var(--bgh-stack-color); }
-    li[data-bgh-stack="member"] { padding-left: 24px; }
-    li[data-bgh-stack][data-bgh-hidden] { display: none; }
-    .bgh-stack-toggle {
-      margin-left: 8px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent;
-      color: var(--fgColor-accent, #0969da); font: inherit; cursor: pointer;
+    /* Padding in place of the border: rows clip what they draw, and the line would stop at a border. */
+    li:is([data-bgh-stack="first"], [data-bgh-stack="middle"]) { border-bottom-width: 0; padding-bottom: 1px; }
+    li:is([data-bgh-stack="first"], [data-bgh-stack="middle"])::after,
+    li:is([data-bgh-stack="middle"], [data-bgh-stack="last"])::before {
+      content: ""; position: absolute; left: calc(var(--bgh-x) - 1px); width: 2px;
+      background: var(--borderColor-default, #d1d9e0); pointer-events: none;
     }
-    .bgh-stack-toggle:hover { background: var(--bgColor-neutral-muted, #818b981f); }
-  `;
+    li[data-bgh-stack]::before { top: 0; height: calc(var(--bgh-y) - 12px); border-radius: 0 0 1px 1px; }
+    li[data-bgh-stack]::after { top: calc(var(--bgh-y) + 12px); bottom: 0; border-radius: 1px 1px 0 0; }
+    li[data-bgh-stack="hidden"] { display: none; }
+    li[data-bgh-stack="collapsed"] ${BADGE}::after {
+      content: var(--bgh-more); margin-left: 4px; padding: 0 6px; border-radius: 1em;
+      background: var(--bgColor-neutral-muted, #818b981f); font-size: 11px; line-height: 16px;
+    }
+    .bgh-stack-toggle {
+      position: absolute; top: calc(var(--bgh-y) - 12px); left: calc(var(--bgh-x) - 24px);
+      display: grid; place-items: center; width: 16px; height: 24px; padding: 0; border: 0;
+      border-radius: 6px; background: transparent; color: var(--fgColor-muted, #59636e); cursor: pointer;
+    }
+    .bgh-stack-toggle:hover { color: var(--fgColor-default, #1f2328); }
+    .bgh-stack-toggle::before {
+      content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-1px) rotate(45deg); transition: transform .12s;
+    }
+    .bgh-stack-toggle[aria-expanded="false"]::before { transform: translateX(-1px) rotate(-45deg); }
+  `, signal);
 
   const stacks = new Map(); // PR path → { id, position, size }
   const asked = new Set(); // lookups made, so that none is repeated
@@ -38,11 +57,6 @@ BetterGitHub.register({
   const startedAt = Date.now();
   const active = new Set(); // repository and stack size of each running lookup
   let failures = 0;
-  let timer = null;
-
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(CSS);
-  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 
   const isCollapsed = (id) => toggled.get(id) ?? settings.collapsed;
 
@@ -50,7 +64,7 @@ BetterGitHub.register({
     const path = element.querySelector(TITLE)?.pathname;
     const badge = element.querySelector(BADGE);
     const place = path && stackOrder.parseBadge(badge?.getAttribute('aria-label'));
-    return { element, path, badge, repo: path?.split('/pull/')[0], ...place };
+    return { element, path, repo: path?.split('/pull/')[0], ...place };
   }
 
   /** The stack a row is known to be in. Forgotten when the badge says the stack has changed. */
@@ -108,42 +122,47 @@ BetterGitHub.register({
     runQueue();
   }
 
-  function set(element, name, value) {
-    if (value === null) element.removeAttribute(name);
-    else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
-  }
-
   function clearRow(element) {
-    set(element, 'data-bgh-stack', null);
-    set(element, 'data-bgh-hidden', null);
-    element.style.removeProperty('--bgh-stack-color');
+    page.setAttribute(element, 'data-bgh-stack', null);
+    element.style.removeProperty('--bgh-more');
     element.querySelector('.bgh-stack-toggle')?.remove();
   }
 
   function clearList(list) {
-    set(list, 'data-bgh-stacks', null);
+    page.setAttribute(list, 'data-bgh-stacks', null);
+    list.style.removeProperty('--bgh-x');
+    list.style.removeProperty('--bgh-y');
     for (const element of list.children) {
       clearRow(element);
       element.style.removeProperty('order');
     }
   }
 
-  function addToggle(row, id, others) {
-    const collapsed = isCollapsed(id);
-    let button = row.element.querySelector('.bgh-stack-toggle');
+  function addToggle(element, id) {
+    let button = element.querySelector('.bgh-stack-toggle');
     if (!button) {
       button = document.createElement('button');
       button.type = 'button';
       button.className = 'bgh-stack-toggle';
-      row.badge.after(button);
+      element.append(button);
     }
     button.onclick = () => {
       toggled.set(id, !isCollapsed(id));
       update();
     };
-    set(button, 'aria-expanded', String(!collapsed));
-    const text = collapsed ? `▸ Show ${others} more` : `▾ Hide ${others}`;
-    if (button.textContent !== text) button.textContent = text;
+    const label = isCollapsed(id) ? 'Show the whole stack' : 'Collapse the stack';
+    page.setAttribute(button, 'aria-expanded', String(!isCollapsed(id)));
+    page.setAttribute(button, 'aria-label', label);
+    page.setAttribute(button, 'title', label);
+  }
+
+  /** The offset differs between GitHub's two densities, and when rows have a checkbox. */
+  function measure(list, row) {
+    const icon = row.querySelector(STATE_ICON)?.getBoundingClientRect();
+    if (!icon?.width) return;
+    const corner = row.getBoundingClientRect();
+    list.style.setProperty('--bgh-x', `${icon.left - corner.left + icon.width / 2}px`);
+    list.style.setProperty('--bgh-y', `${icon.top - corner.top + icon.height / 2}px`);
   }
 
   function updateList(list) {
@@ -160,43 +179,34 @@ BetterGitHub.register({
       if (list.hasAttribute('data-bgh-stacks')) clearList(list);
       return;
     }
-    set(list, 'data-bgh-stacks', '');
+    page.setAttribute(list, 'data-bgh-stacks', '');
     order.forEach((index, place) => { rows[index].element.style.order = place; });
     const grouped = new Set(groups.flat());
     rows.forEach((row, index) => { if (!grouped.has(index)) clearRow(row.element); });
-    groups.forEach((group, g) => {
+    for (const group of groups) {
+      const [first, ...others] = group.map((index) => rows[index].element);
       const id = stackOf(rows[group[0]]);
-      const color = COLORS[g % COLORS.length];
-      group.forEach((index, i) => {
-        const { element } = rows[index];
-        set(element, 'data-bgh-stack', i ? 'member' : 'first');
-        set(element, 'data-bgh-hidden', i && isCollapsed(id) ? '' : null);
-        element.style.setProperty('--bgh-stack-color', `var(--data-${color}-color-emphasis, ${color})`);
-        if (i) element.querySelector('.bgh-stack-toggle')?.remove();
+      const collapsed = isCollapsed(id);
+      page.setAttribute(first, 'data-bgh-stack', collapsed ? 'collapsed' : 'first');
+      first.style.setProperty('--bgh-more', `"+${others.length}"`);
+      addToggle(first, id);
+      others.forEach((element, i) => {
+        if (element.querySelector('.bgh-stack-toggle')) clearRow(element);
+        page.setAttribute(element, 'data-bgh-stack', collapsed ? 'hidden' : i < others.length - 1 ? 'middle' : 'last');
       });
-      addToggle(rows[group[0]], id, group.length - 1);
-    });
+    }
+    measure(list, rows[groups[0][0]].element);
   }
 
   function update() {
-    if (signal.aborted) return;
     for (const list of document.querySelectorAll(LIST)) {
       if (list.querySelector(BADGE) || list.hasAttribute('data-bgh-stacks')) updateList(list);
     }
   }
 
-  function schedule() {
-    timer ??= setTimeout(() => { timer = null; update(); }, 50);
-  }
-
-  const observer = new MutationObserver(schedule);
-  observer.observe(document, { childList: true, subtree: true });
-  schedule();
+  const schedule = page.watch(update, signal, ['data-density']);
 
   signal.addEventListener('abort', () => {
-    observer.disconnect();
-    clearTimeout(timer);
     document.querySelectorAll(`${LIST}[data-bgh-stacks]`).forEach(clearList);
-    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((other) => other !== sheet);
   });
 });
