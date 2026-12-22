@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Better GitHub",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Fixes things about GitHub. Every feature can be switched on or off.",
   "permissions": ["storage"],
   "action": { "default_popup": "popup.html", "default_title": "Better GitHub" },
@@ -9,7 +9,12 @@
   "content_scripts": [
     {
       "matches": ["https://github.com/*", "https://gist.github.com/*"],
-      "js": ["core.js", "lib/image-source.js", "features/lightbox.js", "main.js"],
+      "js": [
+        "core.js",
+        "lib/image-source.js", "lib/image-pairs.js", "lib/stack-order.js",
+        "features/lightbox.js", "features/stacks.js",
+        "main.js"
+      ],
       "run_at": "document_start",
       "all_frames": true
     }
