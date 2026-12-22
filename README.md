@@ -6,7 +6,58 @@ kept in `chrome.storage.local`.
 
 Install: load this folder as an unpacked extension. No build step.
 
-Some features are adapted from Refined GitHub. Its licence is in `LICENSES.md`, and has to stay with the code.
+## Features
+
+All are on by default.
+
+### Image lightbox
+
+Click an image to open it fullscreen instead of in a new tab, and step through the others on the page.
+
+- **Compare before and after:** press `C` on an image that has a counterpart, such as the two columns of
+  a before/after table. Drag the divider, or fade from one to the other.
+- **Settings:** go from the last image to the first, scroll to the last viewed image on close, the
+  background behind transparent images, and whether comparing starts with the divider or the fade.
+
+| Key | Does |
+|---|---|
+| `←` `→` | Previous and next image, or pair while comparing |
+| `Home` `End` | First and last |
+| `Z` or click | Zoom. Drag to move around |
+| `C` | Compare before and after |
+| `V` | Switch between divider and fade |
+| `↑` `↓` | Move the divider or the fade while comparing |
+| `O` | Open the original in a new tab |
+| `Esc` | Close |
+
+### Group stacks
+
+Keeps the pull requests of a stack together in pull request lists, first one to merge on top, joined by
+a line. The arrow to the left collapses the stack. Only pull requests on the same page of the list are grouped.
+
+- **Setting:** start collapsed.
+
+### Viewed files
+
+In a pull request's files:
+
+- Viewed files are dimmed in the file tree (can be switched off in the settings).
+- Shift-click "Viewed" to mark, or unmark, every file since your last click. In very large pull requests
+  this only reaches the files GitHub has loaded.
+- Click the progress count to jump to the next unviewed file.
+
+### Re-run buttons
+
+On a workflow run, shows "Re-run failed jobs" and "Re-run all jobs" as buttons instead of in a menu.
+GitHub still asks before it runs them.
+
+### Unfinished comments
+
+Puts ✏️ in the title of a tab you leave with a comment you haven't sent.
+
+Viewed files, re-run buttons and unfinished comments are adapted from
+[Refined GitHub](https://github.com/refined-github/refined-github). Its licence is in `LICENSES.md`, and
+has to stay with the code.
 
 ## Add a feature
 
