@@ -4,7 +4,7 @@
  * Feature registry and stored settings. Loaded both on GitHub pages and in the popup.
  * README.md shows how to add a feature.
  */
-globalThis.BetterGitHub = (() => {
+globalThis.Painkiller = (() => {
   const features = [];
 
   // One storage key per value, so two quick changes can't overwrite each other.

@@ -1,14 +1,14 @@
 'use strict';
 
 // Ported from Refined GitHub (MIT, see LICENSES.md): rerun-workflow.
-BetterGitHub.register({
+Painkiller.register({
   id: 'rerun-jobs',
   title: 'Re-run buttons',
   description: 'On a workflow run, shows “Re-run failed jobs” and “Re-run all jobs” as buttons instead of in a menu.',
 }, ({ signal }) => {
   page.addStyle(`
-    [data-bgh-rerun-menu] { display: none !important; }
-    .bgh-rerun { display: inline-flex; gap: 8px; }
+    [data-pfg-rerun-menu] { display: none !important; }
+    .pfg-rerun { display: inline-flex; gap: 8px; }
   `, signal);
 
   function unwrap(menu) {
@@ -16,7 +16,7 @@ BetterGitHub.register({
     const items = [...menu.querySelectorAll('button.ActionListContent')];
     if (!items.length) return;
     const buttons = document.createElement('span');
-    buttons.className = 'bgh-rerun';
+    buttons.className = 'pfg-rerun';
     for (const item of items) {
       // A copy keeps the attributes by which GitHub opens its confirmation dialog.
       const button = item.cloneNode(true);
@@ -26,16 +26,16 @@ BetterGitHub.register({
       buttons.append(button);
     }
     menu.after(buttons);
-    menu.setAttribute('data-bgh-rerun-menu', '');
+    menu.setAttribute('data-pfg-rerun-menu', '');
   }
 
   page.watch(() => {
     if (!/\/actions\/runs\/\d+/.test(location.pathname)) return;
-    document.querySelectorAll('.PageHeader-actions action-menu:not([data-bgh-rerun-menu])').forEach(unwrap);
+    document.querySelectorAll('.PageHeader-actions action-menu:not([data-pfg-rerun-menu])').forEach(unwrap);
   }, signal);
 
   signal.addEventListener('abort', () => {
-    document.querySelectorAll('.bgh-rerun').forEach((buttons) => buttons.remove());
-    document.querySelectorAll('[data-bgh-rerun-menu]').forEach((menu) => menu.removeAttribute('data-bgh-rerun-menu'));
+    document.querySelectorAll('.pfg-rerun').forEach((buttons) => buttons.remove());
+    document.querySelectorAll('[data-pfg-rerun-menu]').forEach((menu) => menu.removeAttribute('data-pfg-rerun-menu'));
   });
 });

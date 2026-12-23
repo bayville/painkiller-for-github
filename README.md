@@ -1,10 +1,18 @@
-# Better GitHub
+# Painkiller for GitHub
 
 A browser extension that fixes things about GitHub. Works in Chrome and other Chromium browsers.
 Click the toolbar icon to switch features on and off. Changes apply to open tabs at once and are
 kept in `chrome.storage.local`.
 
-Install: load this folder as an unpacked extension. No build step.
+Not affiliated with, or endorsed by, GitHub.
+
+## Install
+
+1. Download or clone this repository.
+2. Open `chrome://extensions` and switch on **Developer mode**.
+3. Choose **Load unpacked** and pick the folder.
+
+There is no build step. After updating the files, reload the extension on that page, then your GitHub tabs.
 
 ## Features
 
@@ -66,7 +74,7 @@ has to stay with the code.
    ```js
    'use strict';
 
-   BetterGitHub.register({
+   Painkiller.register({
      id: 'my-feature', // prefix of its stored settings, so don't change it later
      title: 'My feature',
      description: 'One line shown in the popup.',
@@ -99,3 +107,8 @@ Logic worth testing goes in `lib/` (listed before the feature in the manifest). 
 
 - Code runs at `document_start`, before the page has a body.
 - GitHub navigates without reloading, so listen on `document` or `window` rather than on elements.
+
+## Licence
+
+MIT, see `LICENSE`. `LICENSES.md` has the notice for the parts adapted from Refined GitHub.
+GitHub is a trademark of GitHub, Inc.

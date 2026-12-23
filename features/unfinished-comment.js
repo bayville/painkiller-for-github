@@ -1,7 +1,7 @@
 'use strict';
 
 // Ported from Refined GitHub (MIT, see LICENSES.md): unfinished-comments.
-BetterGitHub.register({
+Painkiller.register({
   id: 'unfinished-comment',
   title: 'Unfinished comments',
   description: 'Puts ✏️ in the title of a tab you leave with a comment you haven’t sent.',

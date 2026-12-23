@@ -25,18 +25,18 @@
   }
 
   function control(feature, setting, value) {
-    const save = (next) => BetterGitHub.save(feature, setting.name, next);
+    const save = (next) => Painkiller.save(feature, setting.name, next);
     return element('label', {}, setting.label,
       setting.options ? dropdown(setting.options, value, save) : toggle(value, save));
   }
 
   async function render(feature) {
-    const values = await BetterGitHub.load(feature);
+    const values = await Painkiller.load(feature);
     const settings = element('div', { className: 'settings', hidden: !values.enabled },
       ...feature.settings.map((setting) => control(feature, setting, values[setting.name])));
     const enabled = toggle(values.enabled, (on) => {
       settings.hidden = !on;
-      BetterGitHub.save(feature, 'enabled', on);
+      Painkiller.save(feature, 'enabled', on);
     });
     return element('section', {},
       element('label', {}, element('h2', {}, feature.title), enabled),
@@ -56,5 +56,5 @@
     const script = element('script', { src: `/${src}`, async: false, onload: resolve, onerror });
     document.head.append(script);
   })));
-  main.append(...await Promise.all(BetterGitHub.features.map(render)));
+  main.append(...await Promise.all(Painkiller.features.map(render)));
 })();

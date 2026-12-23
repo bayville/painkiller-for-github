@@ -1,6 +1,6 @@
 'use strict';
 
-BetterGitHub.register({
+Painkiller.register({
   id: 'lightbox',
   title: 'Image lightbox',
   description: 'Opens images fullscreen instead of in a new tab. Arrow keys move, Z zooms, C compares before and after, O opens the original, Esc closes.',

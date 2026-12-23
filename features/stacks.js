@@ -1,6 +1,6 @@
 'use strict';
 
-BetterGitHub.register({
+Painkiller.register({
   id: 'stacks',
   title: 'Group stacks',
   description: 'Keeps the pull requests of a stack together in lists, first one to merge on top.',
@@ -20,34 +20,34 @@ BetterGitHub.register({
 
   // A line joins the state icons of a stack, and the borders between its rows go away.
   // Rows are moved with `order`: React owns these elements and breaks if they change places.
-  // --bgh-x and --bgh-y are the middle of the state icon, measured from the row's corner.
+  // --pfg-x and --pfg-y are the middle of the state icon, measured from the row's corner.
   page.addStyle(`
-    ${LIST}[data-bgh-stacks] { display: flex; flex-direction: column; reading-flow: flex-visual; }
+    ${LIST}[data-pfg-stacks] { display: flex; flex-direction: column; reading-flow: flex-visual; }
     /* Padding in place of the border: rows clip what they draw, and the line would stop at a border. */
-    li:is([data-bgh-stack="first"], [data-bgh-stack="middle"]) { border-bottom-width: 0; padding-bottom: 1px; }
-    li:is([data-bgh-stack="first"], [data-bgh-stack="middle"])::after,
-    li:is([data-bgh-stack="middle"], [data-bgh-stack="last"])::before {
-      content: ""; position: absolute; left: calc(var(--bgh-x) - 1px); width: 2px;
+    li:is([data-pfg-stack="first"], [data-pfg-stack="middle"]) { border-bottom-width: 0; padding-bottom: 1px; }
+    li:is([data-pfg-stack="first"], [data-pfg-stack="middle"])::after,
+    li:is([data-pfg-stack="middle"], [data-pfg-stack="last"])::before {
+      content: ""; position: absolute; left: calc(var(--pfg-x) - 1px); width: 2px;
       background: var(--borderColor-default, #d1d9e0); pointer-events: none;
     }
-    li[data-bgh-stack]::before { top: 0; height: calc(var(--bgh-y) - 12px); border-radius: 0 0 1px 1px; }
-    li[data-bgh-stack]::after { top: calc(var(--bgh-y) + 12px); bottom: 0; border-radius: 1px 1px 0 0; }
-    li[data-bgh-stack="hidden"] { display: none; }
-    li[data-bgh-stack="collapsed"] ${BADGE}::after {
-      content: var(--bgh-more); margin-left: 4px; padding: 0 6px; border-radius: 1em;
+    li[data-pfg-stack]::before { top: 0; height: calc(var(--pfg-y) - 12px); border-radius: 0 0 1px 1px; }
+    li[data-pfg-stack]::after { top: calc(var(--pfg-y) + 12px); bottom: 0; border-radius: 1px 1px 0 0; }
+    li[data-pfg-stack="hidden"] { display: none; }
+    li[data-pfg-stack="collapsed"] ${BADGE}::after {
+      content: var(--pfg-more); margin-left: 4px; padding: 0 6px; border-radius: 1em;
       background: var(--bgColor-neutral-muted, #818b981f); font-size: 11px; line-height: 16px;
     }
-    .bgh-stack-toggle {
-      position: absolute; top: calc(var(--bgh-y) - 12px); left: calc(var(--bgh-x) - 24px);
+    .pfg-stack-toggle {
+      position: absolute; top: calc(var(--pfg-y) - 12px); left: calc(var(--pfg-x) - 24px);
       display: grid; place-items: center; width: 16px; height: 24px; padding: 0; border: 0;
       border-radius: 6px; background: transparent; color: var(--fgColor-muted, #59636e); cursor: pointer;
     }
-    .bgh-stack-toggle:hover { color: var(--fgColor-default, #1f2328); }
-    .bgh-stack-toggle::before {
+    .pfg-stack-toggle:hover { color: var(--fgColor-default, #1f2328); }
+    .pfg-stack-toggle::before {
       content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
       transform: translateY(-1px) rotate(45deg); transition: transform .12s;
     }
-    .bgh-stack-toggle[aria-expanded="false"]::before { transform: translateX(-1px) rotate(-45deg); }
+    .pfg-stack-toggle[aria-expanded="false"]::before { transform: translateX(-1px) rotate(-45deg); }
   `, signal);
 
   const stacks = new Map(); // PR path → { id, position, size }
@@ -103,7 +103,7 @@ BetterGitHub.register({
       }, (error) => {
         if (signal.aborted) return;
         failures += 1;
-        console.warn('Better GitHub: could not look up a stack', error);
+        console.warn('Painkiller for GitHub: could not look up a stack', error);
       }).finally(() => {
         active.delete(sizeKey(row));
         schedule();
@@ -123,15 +123,15 @@ BetterGitHub.register({
   }
 
   function clearRow(element) {
-    page.setAttribute(element, 'data-bgh-stack', null);
-    element.style.removeProperty('--bgh-more');
-    element.querySelector('.bgh-stack-toggle')?.remove();
+    page.setAttribute(element, 'data-pfg-stack', null);
+    element.style.removeProperty('--pfg-more');
+    element.querySelector('.pfg-stack-toggle')?.remove();
   }
 
   function clearList(list) {
-    page.setAttribute(list, 'data-bgh-stacks', null);
-    list.style.removeProperty('--bgh-x');
-    list.style.removeProperty('--bgh-y');
+    page.setAttribute(list, 'data-pfg-stacks', null);
+    list.style.removeProperty('--pfg-x');
+    list.style.removeProperty('--pfg-y');
     for (const element of list.children) {
       clearRow(element);
       element.style.removeProperty('order');
@@ -139,11 +139,11 @@ BetterGitHub.register({
   }
 
   function addToggle(element, id) {
-    let button = element.querySelector('.bgh-stack-toggle');
+    let button = element.querySelector('.pfg-stack-toggle');
     if (!button) {
       button = document.createElement('button');
       button.type = 'button';
-      button.className = 'bgh-stack-toggle';
+      button.className = 'pfg-stack-toggle';
       element.append(button);
     }
     button.onclick = () => {
@@ -161,8 +161,8 @@ BetterGitHub.register({
     const icon = row.querySelector(STATE_ICON)?.getBoundingClientRect();
     if (!icon?.width) return;
     const corner = row.getBoundingClientRect();
-    list.style.setProperty('--bgh-x', `${icon.left - corner.left + icon.width / 2}px`);
-    list.style.setProperty('--bgh-y', `${icon.top - corner.top + icon.height / 2}px`);
+    list.style.setProperty('--pfg-x', `${icon.left - corner.left + icon.width / 2}px`);
+    list.style.setProperty('--pfg-y', `${icon.top - corner.top + icon.height / 2}px`);
   }
 
   function updateList(list) {
@@ -176,10 +176,10 @@ BetterGitHub.register({
     }
     const { order, groups } = stackOrder.arrange(rows.map((row) => ({ stack: stackOf(row), position: row.position })));
     if (!groups.length) {
-      if (list.hasAttribute('data-bgh-stacks')) clearList(list);
+      if (list.hasAttribute('data-pfg-stacks')) clearList(list);
       return;
     }
-    page.setAttribute(list, 'data-bgh-stacks', '');
+    page.setAttribute(list, 'data-pfg-stacks', '');
     order.forEach((index, place) => { rows[index].element.style.order = place; });
     const grouped = new Set(groups.flat());
     rows.forEach((row, index) => { if (!grouped.has(index)) clearRow(row.element); });
@@ -187,12 +187,12 @@ BetterGitHub.register({
       const [first, ...others] = group.map((index) => rows[index].element);
       const id = stackOf(rows[group[0]]);
       const collapsed = isCollapsed(id);
-      page.setAttribute(first, 'data-bgh-stack', collapsed ? 'collapsed' : 'first');
-      first.style.setProperty('--bgh-more', `"+${others.length}"`);
+      page.setAttribute(first, 'data-pfg-stack', collapsed ? 'collapsed' : 'first');
+      first.style.setProperty('--pfg-more', `"+${others.length}"`);
       addToggle(first, id);
       others.forEach((element, i) => {
-        if (element.querySelector('.bgh-stack-toggle')) clearRow(element);
-        page.setAttribute(element, 'data-bgh-stack', collapsed ? 'hidden' : i < others.length - 1 ? 'middle' : 'last');
+        if (element.querySelector('.pfg-stack-toggle')) clearRow(element);
+        page.setAttribute(element, 'data-pfg-stack', collapsed ? 'hidden' : i < others.length - 1 ? 'middle' : 'last');
       });
     }
     measure(list, rows[groups[0][0]].element);
@@ -200,13 +200,13 @@ BetterGitHub.register({
 
   function update() {
     for (const list of document.querySelectorAll(LIST)) {
-      if (list.querySelector(BADGE) || list.hasAttribute('data-bgh-stacks')) updateList(list);
+      if (list.querySelector(BADGE) || list.hasAttribute('data-pfg-stacks')) updateList(list);
     }
   }
 
   const schedule = page.watch(update, signal, ['data-density']);
 
   signal.addEventListener('abort', () => {
-    document.querySelectorAll(`${LIST}[data-bgh-stacks]`).forEach(clearList);
+    document.querySelectorAll(`${LIST}[data-pfg-stacks]`).forEach(clearList);
   });
 });

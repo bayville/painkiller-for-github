@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Better GitHub",
-  "version": "2.2.0",
-  "description": "Fixes things about GitHub. Every feature can be switched on or off.",
+  "name": "Painkiller for GitHub",
+  "version": "2.3.0",
+  "description": "Fixes things about GitHub. Every feature can be switched on or off. Not affiliated with GitHub.",
   "permissions": ["storage"],
-  "action": { "default_popup": "popup.html", "default_title": "Better GitHub" },
+  "action": { "default_popup": "popup.html", "default_title": "Painkiller for GitHub" },
   "options_ui": { "page": "popup.html" },
   "content_scripts": [
     {

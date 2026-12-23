@@ -2,7 +2,7 @@
 
 // Ported from Refined GitHub (MIT, see LICENSES.md): dim-viewed-files, batch-mark-files-as-viewed
 // and pr-jump-to-first-non-viewed-file.
-BetterGitHub.register({
+Painkiller.register({
   id: 'viewed-files',
   title: 'Viewed files',
   description: 'In a pull request’s files: Shift-click “Viewed” to mark every file since your last click, and click the progress count to jump to the next unviewed file.',
@@ -18,9 +18,9 @@ BetterGitHub.register({
   const STICKY_HEADER = 150; // px, a bit more than what covers the top of the files
 
   page.addStyle(`
-    [data-bgh-viewed]:not(:hover, :focus-within) { opacity: .5; }
+    [data-pfg-viewed]:not(:hover, :focus-within) { opacity: .5; }
     /* A folder once all its files are dimmed. Only its own row, or the files would fade twice. */
-    [role="treeitem"][aria-expanded]:has([data-bgh-viewed]):not(:has([role="treeitem"]:not([aria-expanded], [data-bgh-viewed])))
+    [role="treeitem"][aria-expanded]:has([data-pfg-viewed]):not(:has([role="treeitem"]:not([aria-expanded], [data-pfg-viewed])))
       > div:not(:hover, :focus-within) { opacity: .5; }
     :is(${PROGRESS}) { cursor: pointer; }
   `, signal);
@@ -54,7 +54,7 @@ BetterGitHub.register({
     if (!settings.dim) return;
     for (const link of treeLinks()) {
       const row = link.closest('[role="treeitem"]');
-      if (row) page.setAttribute(row, 'data-bgh-viewed', viewed.get(idOf(link)) ? '' : null);
+      if (row) page.setAttribute(row, 'data-pfg-viewed', viewed.get(idOf(link)) ? '' : null);
     }
   }
 
@@ -115,6 +115,6 @@ BetterGitHub.register({
   page.watch(update, signal, ['aria-pressed', 'data-file-user-viewed']);
 
   signal.addEventListener('abort', () => {
-    for (const row of document.querySelectorAll('[data-bgh-viewed]')) row.removeAttribute('data-bgh-viewed');
+    for (const row of document.querySelectorAll('[data-pfg-viewed]')) row.removeAttribute('data-pfg-viewed');
   });
 });
